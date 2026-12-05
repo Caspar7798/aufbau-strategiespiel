@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reiche der Glutkrone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Spiel-Prototyp, warm und atmosphärisch, aber klar bedienbar
+   IDEA: Kommandotisch eines Festungsherrn bei Nacht, Glut und Gold
+   PICTURE: isometrische Festung, die mit jeder Stufe sichtbar wächst
+   COLOUR and TYPE: Kohle #17110e, Glut #ff6a2b, Gold #e8b04a; Cinzel + Alegreya Sans
+   LAYOUT: Ressourcenleiste oben, Festung groß, Tabs für Ausbau, Shop, Taverne */
+:root{color-scheme:dark;--bg:#17110e;--panel:#221914;--line:#3a2a21;--ink:#f4e9dc;--mute:#bfa996;--ember:#ff6a2b;--gold:#e8b04a;--good:#8fcf7a;--epic:#b78cff;--rare:#6fb7ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0,#2a1a12 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Cinzel,serif;margin:0;line-height:1.1}
+h1{font-size:clamp(22px,4vw,32px);letter-spacing:.02em}
+h2{font-size:20px;margin-bottom:10px}
+.demo{font-size:13px;color:var(--mute)}
+header{position:sticky;top:0;z-index:5;background:rgba(23,17,14,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px max(4vw,12px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.res{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.cr{border-color:var(--gold);color:var(--gold)}
+.speed{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute)}
+main{max-width:1180px;margin:0 auto;padding:16px max(4vw,12px) 48px}
+.stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.fig{position:relative;min-height:360px;background:linear-gradient(#1d1410,#120c09);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.lvl{position:absolute;left:14px;top:12px;font-family:Cinzel,serif;font-size:15px;color:var(--mute)}
+.lvl b{display:block;font-size:44px;color:var(--gold);line-height:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.cost div{display:flex;justify-content:space-between;gap:8px;background:#1a130f;border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.miss{color:#ff8a6b}
+button{font:inherit;font-weight:700;color:var(--ink);background:#3a2a21;border:1px solid #5a4030;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:var(--ember);border-color:var(--ember);color:#1a0f08;width:100%}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1a0f08}
+.speed button{min-height:32px;padding:2px 10px;font-size:13px}
+.speed button.on{border-color:var(--gold);color:var(--gold)}
+.bar{height:10px;background:#1a130f;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:22px 0 12px;overflow-x:auto}
+.tabs button.on{background:var(--gold);color:#1a0f08;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pack{text-align:center;position:relative;display:flex;flex-direction:column;gap:6px}
+.pack .n{font-size:26px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tag{position:absolute;top:-9px;right:10px;background:var(--ember);color:#1a0f08;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px}
+.tag.first{left:10px;right:auto;background:var(--gold)}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-color:var(--ember);background:linear-gradient(90deg,#3a1d10,var(--panel))}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.draws{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;min-height:88px}
+.hero{width:92px;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;line-height:1.2;border:2px solid var(--line);background:#1a130f;animation:pop .35s ease-out both}
+.hero b{display:block;font-size:11px;margin-bottom:4px}
+.c0{border-color:#7d6a5c}.c1{border-color:var(--rare)}.c2{border-color:var(--epic)}.c3{border-color:var(--gold);box-shadow:0 0 18px rgba(232,176,74,.5)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--gold);color:#1a0f08;font-weight:700;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+label.sw{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer;min-height:44px}
+label.sw input{width:20px;height:20px;accent-color:var(--gold)}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.offer{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Reiche der Glutkrone</h1><div class="demo">Klickbarer Prototyp mit den Werten aus dem Wirtschaftsmodell. Alle Käufe sind Demo-Käufe, es fließt kein Geld.</div></div>
+    <div class="speed" role="group" aria-label="Spieltempo">Tempo
+      <button data-sp="1">1x</button><button data-sp="60">60x</button><button data-sp="600" class="on">600x</button>
+    </div>
+  </div>
+  <div class="res" id="res"></div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="fig" id="fig"><div class="lvl">Festung<b id="lv">1</b></div><svg id="svg" aria-label="Festung"></svg></div>
+    <div class="card" id="up"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button data-tab="shop" class="on">Shop</button>
+    <button data-tab="tav">Taverne</button>
+    <button data-tab="info">Werte und Regeln</button>
+  </div>
+
+  <section id="tab-shop">
+    <div class="card offer" id="offer"></div>
+    <h2 style="margin-top:18px">Glutkristalle</h2>
+    <div class="grid" id="packs"></div>
+    <p class="hint">Größere Pakete enthalten echten Mengenbonus, beim ersten Kauf jedes Pakets gibt es die doppelte Menge.</p>
+  </section>
+
+  <section id="tab-tav" hidden>
+    <div class="card">
+      <h2>Taverne der Wanderhelden</h2>
+      <div id="tavOff" class="hint" hidden>Zufallskäufe sind in deinen Einstellungen ausgeblendet.</div>
+      <div id="tavOn">
+        <div class="row"><button id="d1"></button><button id="d10" class="gold"></button></div>
+        <p class="hint" id="pity"></p>
+        <div class="draws" id="draws" aria-live="polite"></div>
+      </div>
+      <h3 style="font-size:16px;margin-top:16px">Wahrscheinlichkeiten pro Ziehung</h3>
+      <table><thead><tr><th>Seltenheit</th><th class="num">Chance</th><th>Garantie</th></tr></thead><tbody id="odds"></tbody></table>
+      <label class="sw"><input type="checkbox" id="hideRng"> Zufallskäufe ausblenden</label>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Deine Helden</h2><div class="grid" id="coll"></div></div>
+  </section>
+
+  <section id="tab-info" hidden>
+    <div class="card">
+      <h2>Was dieser Prototyp zeigt</h2>
+      <p>Kernloop aus Sammeln und Ausbauen, Wartezeiten mit Sofortbau gegen Kristalle, Shop mit Mengenbonus und Erstkauf-Bonus, ein Event-Angebot vor dem nächsten Glutpfad und die Taverne mit offenen Wahrscheinlichkeiten und Garantie. Der Euro-Gegenwert steht neben jedem Kristallpreis.</p>
+      <p>Mit dem Tempo oben läuft die Spielzeit schneller: bei 600x vergehen pro Sekunde zehn Spielminuten.</p>
+      <div class="row"><button id="daily">Tägliche Belohnung abholen</button><button id="reset">Spielstand zurücksetzen</button></div>
+      <p class="hint" id="spent"></p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CFG={perEuro:100,speedPerH:30,max:30};
+const PACKS=[["Handvoll Glut",.99,100,0],["Glutbeutel",4.99,500,.1],["Glutkiste",9.99,1000,.2],["Glutschatulle",19.99,2000,.3],["Glutschatz",49.99,5000,.5],["Drachenhort",99.99,10000,.75]];
+const RAR=[["Gewöhnlich",.6],["Selten",.3],["Episch",.085],["Legendär",.015]];
+const HEROES=[["Grenzwächter Ulf","Späherin Mira","Holzfäller Bjarn","Wegelagerin Tess"],["Dornenhüterin Ysra","Runenschmied Brak","Falknerin Iwa"],["Aschenritterin Kael","Wyrmrufer Teodor"],["Seraphine die Glutgeborene","Ormund Eisenherz"]];
+const DRAW=300,DRAW10=2700,PITY_E=10,PITY_L=60;
+const COL=["#d8b06a","#a8743f","#9aa3ad","#ff6a2b"],NAMES={grain:"Korn",wood:"Holz",ore:"Erz",ember:"Glutstein"},KEYS=["grain","wood","ore","ember"];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n+1e-9).toLocaleString("de-DE");
+const eur=n=>n.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const r10=x=>Math.round(x/10)*10;
+function cost(L){const w=r10(200*1.38**(L-2));return{grain:r10(w*.8),wood:w,ore:L>=5?r10(w*.5):0,ember:L>=15?Math.round(10*1.3**(L-15)):0}}
+const buildMs=L=>Math.round(60000*1.42**(L-2));
+function prodDay(L){const t=4500*1.15**(Math.max(2,L)-2)*.6;return{grain:t*.4,wood:t*.35,ore:L>=5?t*.25:0,ember:L>=15?15*1.15**(L-15):0}}
+const packCr=p=>p[2]+Math.round(p[2]*p[3]);
+const fresh=()=>({L:1,res:{grain:1000,wood:1000,ore:0,ember:0},cr:200,up:null,game:0,bought:[],offer:false,pE:0,pL:0,heroes:{},items:{heal:0,banner:0},spentEur:0,daily:-1,hide:false});
+let S=fresh(),speed=600,last=performance.now();
+try{const j=localStorage.getItem("glutkrone");if(j)S=Object.assign(fresh(),JSON.parse(j))}catch(e){}
+const save=()=>{try{localStorage.setItem("glutkrone",JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2200)}
+
+function tick(dtGame){
+  while(dtGame>0){
+    let step=dtGame;
+    if(S.up&&S.game+step>=S.up.end)step=Math.max(0,S.up.end-S.game);
+    const p=prodDay(S.L);for(const k of KEYS)S.res[k]+=p[k]*step/864e5;
+    S.game+=step;dtGame-=step;
+    if(S.up&&S.game>=S.up.end){S.L=S.up.to;S.up=null;toast("Festung auf Stufe "+S.L+" ausgebaut");drawFort()}
+    if(step===0&&!S.up)break;
+  }
+}
+const remain=()=>S.up?Math.max(0,S.up.end-S.game):0;
+const speedCost=()=>Math.ceil(remain()/36e5*CFG.speedPerH);
+function dur(ms){const m=ms/6e4;if(m<1)return Math.ceil(ms/1000)+" Sek.";if(m<60)return Math.ceil(m)+" Min.";const h=m/60;if(h<48)return h.toFixed(1).replace(".",",")+" Std.";return(h/24).toFixed(1).replace(".",",")+" Tage"}
+
+function renderRes(){
+  $("res").innerHTML=KEYS.filter(k=>k!=="ember"||S.L>=15||S.res.ember>0).map((k,i)=>`<span class="chip"><i style="background:${COL[KEYS.indexOf(k)]}"></i>${NAMES[k]} ${fmt(S.res[k])}</span>`).join("")+`<span class="chip cr">Glutkristalle ${fmt(S.cr)}</span>`;
+}
+function renderUp(){
+  const el=$("up");$("lv").textContent=S.L;
+  if(S.L>=CFG.max){el.innerHTML="<h2>Höchste Stufe erreicht</h2><p>Deine Festung ist vollständig ausgebaut.</p>";return}
+  const to=S.L+1,c=cost(to),p=prodDay(S.L);
+  if(S.up){
+    const tot=buildMs(S.up.to),pct=100*(1-remain()/tot),sc=speedCost();
+    el.innerHTML=`<h2>Ausbau auf Stufe ${S.up.to}</h2><div class="bar"><span id="pb" style="width:${pct.toFixed(1)}%"></span></div><p>Noch <span id="rem">${dur(remain())}</span></p><button class="main" id="sp" ${S.cr<sc?"disabled":""}>Sofort fertig: <span id="spc">${fmt(sc)} Kristalle (${eur(sc/CFG.perEuro)})</span></button><p class="hint">${S.cr<sc?"Nicht genug Kristalle. Im Shop nachkaufen oder warten.":"Erspielte Kristalle werden zuerst verbraucht."}</p>`;
+    $("sp").onclick=()=>{const k=speedCost();if(S.cr<k)return;S.cr-=k;S.up.end=S.game;tick(0);save();render()};
+    return;
+  }
+  const ok=KEYS.every(k=>S.res[k]+1e-9>=c[k]);
+  el.innerHTML=`<h2>Ausbau auf Stufe ${to}</h2><div class="cost">${KEYS.filter(k=>c[k]>0).map(k=>`<div class="${S.res[k]<c[k]?"miss":""}"><span>${NAMES[k]}</span><b>${fmt(c[k])}</b></div>`).join("")}</div><p>Bauzeit ${dur(buildMs(to))}</p><button class="main" id="go" ${ok?"":"disabled"}>Ausbau starten</button><p class="hint">Produktion: ${KEYS.filter(k=>p[k]>0).map(k=>NAMES[k]+" "+fmt(p[k])+"/Tag").join(", ")}</p>`;
+  $("go").onclick=()=>{if(!KEYS.every(k=>S.res[k]+1e-9>=c[k]))return;for(const k of KEYS)S.res[k]-=c[k];S.up={to,end:S.game+buildMs(to)};save();render();drawFort()};
+}
+function buy(eurAmt,cr,label){S.cr+=cr;S.spentEur+=eurAmt;save();render();toast(label+": +"+fmt(cr)+" Kristalle (Demo-Kauf)")}
+function renderShop(){
+  $("packs").innerHTML=PACKS.map((p,i)=>{const n=packCr(p),first=!S.bought.includes(i);return`<div class="card pack">${p[3]?`<span class="tag">+${Math.round(p[3]*100)} % Bonus</span>`:""}${first?'<span class="tag first">Erstkauf x2</span>':""}<h3 style="font-size:15px;margin-top:6px">${p[0]}</h3><div class="n">${fmt(first?n*2:n)}</div><div class="hint">${fmt(n/p[1])} Kristalle pro Euro</div><button class="gold" data-pk="${i}">${eur(p[1])}</button></div>`}).join("");
+  const inWin=(S.game%(7*864e5))>=5*864e5;
+  $("offer").innerHTML=inWin&&!S.offer?`<div><h2>Kriegsvorbereitung</h2><p style="margin:0">Der nächste Glutpfad beginnt in <span id="ocd">${dur(Math.max(0,7*864e5-(S.game%(7*864e5))))}</span>. 300 Kristalle, 5 Heil-Beschleuniger und ein Kriegsbanner (+5 % Angriff für 2 Std.). Etwa 4-facher Wert gegenüber einem Kristallkauf, einmal pro Spieler.</p></div><button class="main" id="ob">1,99 €</button>`:`<div><h2>Nächstes Angebot</h2><p style="margin:0">${S.offer?"Du hast die Kriegsvorbereitung für diesen Glutpfad schon gekauft.":"Die Kriegsvorbereitung erscheint 48 Stunden vor jedem Glutpfad für alle Spieler gleichzeitig. Noch <span id=\"ocd2\">"+dur(5*864e5-(S.game%(7*864e5)))+"</span>."}</p></div><span class="hint">Lager: ${S.items.heal} Heil-Beschleuniger, ${S.items.banner} Kriegsbanner</span>`;
+  if($("ob"))$("ob").onclick=()=>{S.offer=true;S.items.heal+=5;S.items.banner+=1;buy(1.99,300,"Kriegsvorbereitung")};
+  for(const b of document.querySelectorAll("[data-pk]"))b.onclick=()=>{const i=+b.dataset.pk,p=PACKS[i],first=!S.bought.includes(i);if(first)S.bought.push(i);buy(p[1],packCr(p)*(first?2:1),p[0])};
+}
+function roll(){
+  S.pE++;S.pL++;let r;
+  if(S.pL>=PITY_L)r=3;else{const x=Math.random();r=x<.015?3:x<.1?2:x<.4?1:0;if(r<2&&S.pE>=PITY_E)r=2}
+  if(r>=2)S.pE=0;if(r===3)S.pL=0;
+  const list=HEROES[r],name=list[Math.floor(Math.random()*list.length)];S.heroes[name]=(S.heroes[name]||0)+1;return[r,name];
+}
+function draw(n,price){if(S.cr<price)return;S.cr-=price;const out=[];for(let i=0;i<n;i++)out.push(roll());save();render();$("draws").innerHTML=out.map(([r,nm])=>`<div class="hero c${r}"><b>${RAR[r][0]}</b>${nm}</div>`).join("")}
+function renderTav(){
+  $("hideRng").checked=S.hide;$("tavOn").hidden=S.hide;$("tavOff").hidden=!S.hide;
+  $("d1").textContent=`1 Ziehung: ${DRAW} Kristalle (${eur(DRAW/CFG.perEuro)})`;$("d1").disabled=S.cr<DRAW;
+  $("d10").textContent=`10 Ziehungen: ${fmt(DRAW10)} Kristalle (${eur(DRAW10/CFG.perEuro)})`;$("d10").disabled=S.cr<DRAW10;
+  $("pity").textContent=`Epischer Held spätestens in ${PITY_E-S.pE} Ziehungen, legendärer spätestens in ${PITY_L-S.pL}.`;
+  $("odds").innerHTML=RAR.map(([n,p],i)=>`<tr><td>${n}</td><td class="num">${(p*100).toLocaleString("de-DE")} %</td><td>${i===2?"mindestens 1 je 10 Ziehungen":i===3?"spätestens nach 60 Ziehungen":"–"}</td></tr>`).join("");
+  const owned=HEROES.flatMap((l,r)=>l.map(n=>[r,n])).filter(([,n])=>S.heroes[n]);
+  $("coll").innerHTML=owned.length?owned.map(([r,n])=>`<div class="hero c${r}" style="width:auto;animation:none"><b>${RAR[r][0]}</b>${n}${S.heroes[n]>1?`<br><span class="hint">${S.heroes[n]-1} Heldenmarken</span>`:""}</div>`).join(""):'<p class="hint">Noch keine Helden. Doppelte Helden werden zu Heldenmarken für den Sternaufstieg.</p>';
+}
+function render(){renderRes();renderUp();renderShop();renderTav();$("spent").textContent=`Demo-Ausgaben bisher: ${eur(S.spentEur)}. Im echten Spiel könntest du hier ein Monatslimit setzen.`}
+
+function drawFort(){
+  const L=S.L,t=Math.min(4,Math.floor(L/5)),walls=L>=3,glow=L>=15,kh=40+L*4.2,up=!!S.up;
+  const iso=(x,y)=>[400+(x-y)*1.0,250+(x+y)*.5];
+  const block=(x,y,w,d,h,c1,c2,c3)=>{const a=iso(x,y),b=iso(x+w,y),c=iso(x+w,y+d),e=iso(x,y+d);const P=p=>p[0]+","+p[1];const up_=p=>[p[0],p[1]-h];return`<polygon points="${P(e)} ${P(c)} ${P(up_(c))} ${P(up_(e))}" fill="${c2}"/><polygon points="${P(b)} ${P(c)} ${P(up_(c))} ${P(up_(b))}" fill="${c3}"/><polygon points="${P(up_(a))} ${P(up_(b))} ${P(up_(c))} ${P(up_(e))}" fill="${c1}"/>`};
+  let s=`<defs><radialGradient id="gl" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#ff6a2b" stop-opacity="${glow?.45:.15}"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#gl)"/>`;
+  s+=`<polygon points="400,120 650,245 400,370 150,245" fill="#2b3a22"/><polygon points="400,370 650,245 650,262 400,387" fill="#1b2615"/><polygon points="400,370 150,245 150,262 400,387" fill="#233019"/>`;
+  for(let i=0;i<14;i++){const x=-110+((i*53)%220),y=-110+((i*97)%220);if(Math.abs(x)<70&&Math.abs(y)<70)continue;const [px,py]=iso(x+0,y+0);s+=`<circle cx="${px}" cy="${py-8}" r="9" fill="#1f3a1c"/><rect x="${px-1.5}" y="${py-2}" width="3" height="6" fill="#3a2a18"/>`}
+  if(walls){const H=14+Math.min(L,20);s+=block(-80,-80,160,8,H,"#9a8a78","#6d5f51","#7f7060")+block(-80,-80,8,160,H,"#9a8a78","#6d5f51","#7f7060")+block(-80,72,160,8,H,"#9a8a78","#6d5f51","#7f7060")+block(72,-80,8,160,H,"#9a8a78","#6d5f51","#7f7060")}
+  const tw=[[-88,-88],[68,-88],[-88,68],[68,68]];for(let i=0;i<t;i++){const [x,y]=tw[i];s+=block(x,y,20,20,50+L*1.5,"#b3a28c","#7a6a59","#8f7e6b");const [px,py]=iso(x+10,y+10);s+=`<polygon points="${px-14},${py-50-L*1.5} ${px},${py-75-L*1.5} ${px+14},${py-50-L*1.5}" fill="#8a2d1a"/>`}
+  s+=block(-30,-30,60,60,kh,"#c9b79f","#857360","#a08c76");
+  const [kx,ky]=iso(0,0);s+=`<polygon points="${kx-42},${ky-kh-0} ${kx},${ky-kh-34-L} ${kx+42},${ky-kh}" fill="#a3361e"/><line x1="${kx}" y1="${ky-kh-34-L}" x2="${kx}" y2="${ky-kh-70-L}" stroke="#e8b04a" stroke-width="2"/><polygon points="${kx},${ky-kh-70-L} ${kx+22},${ky-kh-63-L} ${kx},${ky-kh-56-L}" fill="#ff6a2b"/>`;
+  for(let i=0;i<Math.min(6,Math.floor(L/2));i++){s+=`<rect x="${kx-24+i*8}" y="${ky-kh*0.55-((i%2)*10)}" width="4" height="7" fill="${glow?"#ffb347":"#e8b04a"}" opacity=".85"/>`}
+  if(up){s+=`<g stroke="#c9a46a" stroke-width="2" opacity=".9"><line x1="${kx+48}" y1="${ky+10}" x2="${kx+48}" y2="${ky-kh-20}"/><line x1="${kx+70}" y1="${ky}" x2="${kx+70}" y2="${ky-kh-10}"/>${[0,1,2,3].map(i=>`<line x1="${kx+48}" y1="${ky-i*kh/3}" x2="${kx+70}" y2="${ky-10-i*kh/3}"/>`).join("")}</g>`}
+  if(glow)s+=`<circle cx="${kx}" cy="${ky-kh-90-L}" r="10" fill="#ffcf5a" opacity=".9"><animate attributeName="opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></circle>`;
+  $("svg").setAttribute("viewBox","100 "+(Math.max(-60,100-L*9))+" 600 "+(400+Math.min(160,L*9)));
+  $("svg").innerHTML=s;
+}
+
+for(const b of document.querySelectorAll("[data-sp]"))b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll("[data-sp]").forEach(x=>x.classList.toggle("on",x===b))};
+for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));for(const t of["shop","tav","info"])$("tab-"+t).hidden=t!==b.dataset.tab};
+$("d1").onclick=()=>draw(1,DRAW);$("d10").onclick=()=>draw(10,DRAW10);
+$("hideRng").onchange=e=>{S.hide=e.target.checked;save();renderTav()};
+$("daily").onclick=()=>{const day=Math.floor(S.game/864e5);if(S.daily===day){toast("Heute schon abgeholt. Morgen gibt es wieder 60 Kristalle.");return}S.daily=day;S.cr+=60;save();render();toast("+60 Glutkristalle (erspielt)")};
+$("reset").onclick=()=>{S=fresh();save();$("draws").innerHTML="";render();drawFort()};
+let acc=0,lastOfferWeek=Math.floor(S.game/(7*864e5));
+function sig(){const to=S.L+1,c=S.L<CFG.max?cost(to):{};return[S.L,!!S.up,S.cr>=speedCost(),KEYS.map(k=>S.res[k]+1e-9>=(c[k]||0)).join(""),(S.game%(7*864e5))>=5*864e5,S.offer,S.bought.length,S.cr>=DRAW,S.cr>=DRAW10,S.hide].join("|")}
+let lastSig="";
+function live(){const t=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  if(S.up){const tot=buildMs(S.up.to),sc=speedCost();const pb=$("pb");if(pb)pb.style.width=(100*(1-remain()/tot)).toFixed(1)+"%";t("rem",dur(remain()));t("spc",fmt(sc)+" Kristalle ("+eur(sc/CFG.perEuro)+")")}
+  const w=S.game%(7*864e5);t("ocd",dur(Math.max(0,7*864e5-w)));t("ocd2",dur(Math.max(0,5*864e5-w)))}
+function loop(now){const dt=Math.min(1000,now-last);last=now;tick(dt*speed);acc+=dt;const wk=Math.floor(S.game/(7*864e5));if(wk!==lastOfferWeek){lastOfferWeek=wk;S.offer=false}if(acc>250){acc=0;renderRes();const g=sig();if(g!==lastSig){lastSig=g;renderUp();renderShop();renderTav()}else live();save()}requestAnimationFrame(loop)}
+render();drawFort();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
