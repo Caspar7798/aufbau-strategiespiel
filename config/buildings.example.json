@@ -1,0 +1,13 @@
+{
+  "_hinweis": "Beispielstruktur, Werte sind Platzhalter",
+  "buildings": [
+    {
+      "id": "hauptquartier",
+      "max_level": 30,
+      "levels": [
+        { "level": 1, "kosten": { "nahrung": 0, "holz": 0 }, "bauzeit_s": 0 },
+        { "level": 2, "kosten": { "nahrung": 200, "holz": 200 }, "bauzeit_s": 60, "voraussetzungen": [] }
+      ]
+    }
+  ]
+}
