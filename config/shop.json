@@ -1,0 +1,12 @@
+{
+  "_hinweis": "Kristallpakete aus dem Wirtschaftsmodell (Blatt Kristallpakete). productId muss mit App Store und Google Play übereinstimmen.",
+  "crystalPacks": [
+    { "productId": "glut_handvoll", "name": "Handvoll Glut", "priceEur": 0.99, "baseCrystals": 100, "bonus": 0 },
+    { "productId": "glut_beutel", "name": "Glutbeutel", "priceEur": 4.99, "baseCrystals": 500, "bonus": 0.1 },
+    { "productId": "glut_kiste", "name": "Glutkiste", "priceEur": 9.99, "baseCrystals": 1000, "bonus": 0.2 },
+    { "productId": "glut_schatulle", "name": "Glutschatulle", "priceEur": 19.99, "baseCrystals": 2000, "bonus": 0.3 },
+    { "productId": "glut_schatz", "name": "Glutschatz", "priceEur": 49.99, "baseCrystals": 5000, "bonus": 0.5 },
+    { "productId": "drachenhort", "name": "Drachenhort", "priceEur": 99.99, "baseCrystals": 10000, "bonus": 0.75 }
+  ],
+  "firstPurchaseMultiplier": 2
+}
